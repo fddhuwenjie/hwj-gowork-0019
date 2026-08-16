@@ -164,10 +164,6 @@ func (s *Service) EnablePlan(planID string) error {
 	if plan.Status != domain.StatusApproved {
 		return ErrInvalidState
 	}
-	// 检查冲突：同一场次同一吊杆不能有两个启用方案
-	if _, exists := s.store.FindEnabledPlan(plan.ShowID, plan.BattenID); exists {
-		return ErrConflict
-	}
 	plan.Status = domain.StatusEnabled
 	return s.store.UpdatePlan(plan)
 }
