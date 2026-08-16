@@ -180,7 +180,7 @@ func (s *MemoryStore) FindUnreviewedPlans(showID string) []domain.LoadPlan {
 	defer s.mu.RUnlock()
 	result := make([]domain.LoadPlan, 0)
 	for _, p := range s.plans {
-		if p.ShowID == showID && p.Status == domain.StatusSubmitted {
+		if p.ShowID == showID && p.Status == domain.StatusDraft {
 			result = append(result, p)
 		}
 	}
