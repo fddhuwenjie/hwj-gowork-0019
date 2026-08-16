@@ -115,7 +115,7 @@ func (s *Service) validateLoad(battenID string, itemIDs []string) error {
 		}
 		totalWeight += item.WeightKg
 	}
-	if totalWeight >= batten.RatedLoadKg {
+	if totalWeight > batten.RatedLoadKg {
 		return ErrLoadExceeded
 	}
 	return nil
