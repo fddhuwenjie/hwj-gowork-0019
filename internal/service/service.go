@@ -184,7 +184,10 @@ func (s *Service) RevokePlan(planID string) error {
 	if plan.Status != domain.StatusEnabled {
 		return ErrInvalidState
 	}
-	return nil
+	// 持久化撤销状态：将状态置为 revoked 并写回存储，
+	// 使同一场次同一吊杆立即释放占用，可重新启用新方案。
+	plan.Status = domain.StatusRevoked
+	return s.store.UpdatePlan(plan)
 }
 
 // NewVersion 为被驳回的方案创建新版本草案

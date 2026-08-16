@@ -174,4 +174,33 @@ func TestRevokeReleasesBatten(t *testing.T) {
 	if err := svc.EnablePlan(plan2.ID); err != nil {
 		t.Fatalf("撤销后启用新方案失败: %v", err)
 	}
+	// 撤销后状态应为 revoked，吊杆已释放
+	revokedPlan, _ := svc.store.GetPlan(plan1.ID)
+	if revokedPlan.Status != domain.StatusRevoked {
+		t.Fatalf("撤销后状态应为 revoked，得到 %s", revokedPlan.Status)
+	}
+}
+
+func TestRevokeRejectsNonEnabled(t *testing.T) {
+	svc := setupService(t)
+	// 草案状态不能撤销
+	plan, _ := svc.CreatePlan("s1", "b1", []string{"i1"})
+	if err := svc.RevokePlan(plan.ID); err != ErrInvalidState {
+		t.Fatalf("草案撤销应返回 ErrInvalidState，得到 %v", err)
+	}
+	// 已复核未启用不能撤销
+	_ = svc.SubmitPlan(plan.ID)
+	_ = svc.ReviewPlan(plan.ID, true, "")
+	if err := svc.RevokePlan(plan.ID); err != ErrInvalidState {
+		t.Fatalf("approved 撤销应返回 ErrInvalidState，得到 %v", err)
+	}
+	// 启用后撤销成功
+	_ = svc.EnablePlan(plan.ID)
+	if err := svc.RevokePlan(plan.ID); err != nil {
+		t.Fatalf("启用方案撤销失败: %v", err)
+	}
+	// 已撤销的方案不能再次撤销
+	if err := svc.RevokePlan(plan.ID); err != ErrInvalidState {
+		t.Fatalf("重复撤销应返回 ErrInvalidState，得到 %v", err)
+	}
 }
