@@ -218,7 +218,7 @@ func (s *Service) UpdatePlanItems(planID string, itemIDs []string) error {
 	if !ok {
 		return ErrNotFound
 	}
-	if plan.Status != domain.StatusDraft && plan.Status != domain.StatusSubmitted {
+	if plan.Status != domain.StatusDraft {
 		return ErrInvalidState
 	}
 	// 重新校验载荷
