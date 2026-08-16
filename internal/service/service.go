@@ -184,7 +184,8 @@ func (s *Service) RevokePlan(planID string) error {
 	if plan.Status != domain.StatusEnabled {
 		return ErrInvalidState
 	}
-	return nil
+	plan.Status = domain.StatusRevoked
+	return s.store.UpdatePlan(plan)
 }
 
 // NewVersion 为被驳回的方案创建新版本草案
