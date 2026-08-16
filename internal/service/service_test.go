@@ -154,6 +154,38 @@ func TestEnableConflict(t *testing.T) {
 	}
 }
 
+func TestEnableNoConflictAcrossShowsOrBattens(t *testing.T) {
+	svc := setupService(t)
+	// 登记第二个场次
+	if _, err := svc.RegisterShow("s2", "演出2"); err != nil {
+		t.Fatalf("登记场次失败: %v", err)
+	}
+
+	// 同一场次同一吊杆：s1/b1
+	planA, _ := svc.CreatePlan("s1", "b1", []string{"i1"})
+	_ = svc.SubmitPlan(planA.ID)
+	_ = svc.ReviewPlan(planA.ID, true, "")
+	if err := svc.EnablePlan(planA.ID); err != nil {
+		t.Fatalf("启用 s1/b1 方案失败: %v", err)
+	}
+
+	// 不同场次、同一吊杆：s2/b1 —— 不应冲突
+	planB, _ := svc.CreatePlan("s2", "b1", []string{"i2"})
+	_ = svc.SubmitPlan(planB.ID)
+	_ = svc.ReviewPlan(planB.ID, true, "")
+	if err := svc.EnablePlan(planB.ID); err != nil {
+		t.Fatalf("不同场次同一吊杆不应冲突，得到 %v", err)
+	}
+
+	// 同一场次、不同吊杆：s1/b2 —— 不应冲突
+	planC, _ := svc.CreatePlan("s1", "b2", []string{"i3"})
+	_ = svc.SubmitPlan(planC.ID)
+	_ = svc.ReviewPlan(planC.ID, true, "")
+	if err := svc.EnablePlan(planC.ID); err != nil {
+		t.Fatalf("同一场次不同吊杆不应冲突，得到 %v", err)
+	}
+}
+
 func TestRevokeReleasesBatten(t *testing.T) {
 	svc := setupService(t)
 	// 创建并启用方案1
