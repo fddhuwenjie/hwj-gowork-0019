@@ -164,6 +164,9 @@ func (s *Service) EnablePlan(planID string) error {
 	if plan.Status != domain.StatusApproved {
 		return ErrInvalidState
 	}
+	if _, exists := s.store.FindEnabledPlan(plan.ShowID, plan.BattenID); exists {
+		return ErrConflict
+	}
 	plan.Status = domain.StatusEnabled
 	return s.store.UpdatePlan(plan)
 }
